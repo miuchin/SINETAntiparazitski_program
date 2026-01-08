@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SINET ULTRA - Terapijski Terminal</title>
+    <style>
+        /* --- 1. SINET CORE STYLES (SCREEN) --- */
+        :root {
+            --sinet-blue: #2c5aa0;
+            --sinet-dark: #1a3a6d;
+            --sinet-light: #f5f9fc;
+            --sinet-accent: #ffc107;
+            --sinet-success: #27ae60;
+            --text-main: #333;
+            --border-color: #ddd;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background-color: var(--sinet-light);
+            color: var(--text-main);
+            margin: 0; padding: 0;
+            padding-bottom: 100px; /* Space for FABs */
+        }
+
+        /* SCREEN: HEADER */
+        .app-header {
+            background: var(--sinet-dark); color: white; padding: 15px;
+            position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .back-link { color: white; text-decoration: none; display: flex; align-items: center; gap: 5px; font-weight: 500; }
+        .patient-badge { text-align: right; }
+        .p-name { font-weight: 800; font-size: 1.1rem; }
+        .p-id { font-size: 0.75rem; opacity: 0.8; }
+
+        /* SCREEN: CONTAINER */
+        .container { max-width: 900px; margin: 0 auto; padding: 10px; }
+
+        /* SCREEN: CARDS */
+        .section-box {
+            background: white; border-radius: 8px; padding: 15px; margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid var(--border-color);
+        }
+        .sec-title { color: var(--sinet-blue); font-weight: 700; margin-bottom: 15px; text-transform: uppercase; font-size: 0.9rem; border-bottom: 2px solid #f0f0f0; padding-bottom: 8px; }
+
+        /* MKB TAGS */
+        .mkb-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+        .mkb-tag {
+            background: #f8f9fa; border: 1px solid #ccc; padding: 6px 12px; border-radius: 20px;
+            font-size: 0.85rem; cursor: pointer; user-select: none;
+        }
+        .mkb-tag.selected { background: var(--sinet-blue); color: white; border-color: var(--sinet-blue); }
+
+        /* THERAPY ACCORDION */
+        .module-item { border: 1px solid #eee; margin-bottom: 8px; border-radius: 6px; background: white; }
+        .module-header {
+            padding: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+            background: #fdfdfd; transition: background 0.2s;
+        }
+        .module-header:hover { background: #f4f8ff; }
+        .module-check { transform: scale(1.5); cursor: pointer; }
+        .module-content { display: none; padding: 15px; border-top: 1px solid #eee; font-size: 0.9rem; line-height: 1.6; }
+        .module-content.visible { display: block; }
+        
+        /* ORIGINAL CONTENT FORMATTING */
+        .module-content h3 { color: var(--sinet-blue); font-size: 1rem; margin-top: 15px; }
+        .module-content ul, .module-content ol { padding-left: 20px; margin: 5px 0; }
+        .module-content li { margin-bottom: 5px; }
+        .table-responsive { overflow-x: auto; margin: 10px 0; border: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        th { background: #f0f4f8; text-align: left; padding: 8px; }
+        td { border-top: 1px solid #eee; padding: 8px; }
+        .warning-box { background: #fff8e1; border-left: 4px solid #ffc107; padding: 10px; margin: 10px 0; font-size: 0.85rem; }
+
+        /* ACTION BAR (BOTTOM) */
+        .action-bar {
+            position: fixed; bottom: 0; left: 0; right: 0; background: white;
+            padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 200;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .btn-action {
+            flex-grow: 1; padding: 12px; border: none; border-radius: 6px;
+            font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 0.9rem;
+        }
+        .btn-save { background: var(--sinet-success); color: white; flex-grow: 2; }
+        .btn-print { background: var(--sinet-dark); color: white; }
+        .btn-share { background: #f0f4f8; color: var(--sinet-blue); width: 50px; flex-grow: 0; font-size: 1.2rem; }
+
+        /* SHARE MENU */
+        .share-menu {
+            position: absolute; bottom: 70px; right: 10px; background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); border-radius: 8px; padding: 10px;
+            display: none; flex-direction: column; gap: 5px; width: 200px;
+        }
+        .share-menu.active { display: flex; }
+        .share-link {
+            text-decoration: none; color: #333; padding: 10px; border-radius: 4px; display: flex; align-items: center; gap: 10px; font-size: 0.9rem;
+        }
+        .share-link:hover { background: #f5f5f5; }
+
+        /* --- 2. PRINT ENGINE STYLES (@media print) --- */
+        /* Ovo je ključno - ovo definiše kako izgleda papir */
+        #print-container { display: none; } /* Hide print layout on screen */
+
+        @media print {
+            /* Hide everything from screen */
+            body > * { display: none !important; }
+            
+            /* Show only print container */
+            body { background: white; margin: 0; padding: 0; }
+            #print-container { 
+                display: block !important; 
+                position: absolute; top: 0; left: 0; width: 100%; 
+                font-family: 'Times New Roman', serif; color: black;
+            }
+
+            /* Print Layout Structure */
+            .print-header { 
+                border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; 
+                display: flex; justify-content: space-between; align-items: center;
+            }
+            .print-logo-img { max-height: 80px; max-width: 200px; }
+            .print-doc-info { text-align: right; font-size: 0.9rem; line-height: 1.4; }
+            
+            .print-title { text-align: center; font-size: 1.6rem; font-weight: bold; margin: 20px 0; text-transform: uppercase; letter-spacing: 2px; }
+            
+            .print-patient-box { 
+                background: #f9f9f9; border: 1px solid #ddd; padding: 15px; margin-bottom: 30px; 
+                display: flex; justify-content: space-between; font-size: 1.1rem;
+            }
+
+            .print-diagnosis { margin-bottom: 30px; font-weight: bold; }
+
+            .print-module { margin-bottom: 25px; page-break-inside: avoid; }
+            .print-module-title { 
+                font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #ccc; 
+                margin-bottom: 10px; padding-bottom: 5px; 
+            }
+            .print-content { font-size: 1rem; line-height: 1.5; text-align: justify; }
+            
+            /* Remove screen-only elements from content */
+            .print-content input, .print-content button { display: none; } 
+            
+            .print-footer {
+                margin-top: 50px; padding-top: 30px; border-top: 1px solid #ccc;
+                display: flex; justify-content: space-between; align-items: flex-end; page-break-inside: avoid;
+            }
+            .print-stamp-img { max-height: 100px; }
+            .print-signature-line { width: 200px; border-top: 1px solid #000; text-align: center; padding-top: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <a href="pacijenti.html" class="back-link">← Nazad</a>
+        <div class="patient-badge">
+            <div class="p-name" id="ui_name">...</div>
+            <div class="p-id">ID: <span id="ui_id">...</span></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="section-box">
+            <div class="sec-title">1. Dijagnoza i Simptomi</div>
+            <div class="mkb-grid" id="mkb_list"></div>
+            <textarea id="ui_note" style="width:100%; margin-top:15px; padding:10px; border:1px solid #ccc; border-radius:4px;" rows="2" placeholder="Klinička beleška..."></textarea>
+        </div>
+
+        <div class="section-box">
+            <div class="sec-title">2. Protokol Lečenja</div>
+            <div style="font-size:0.8rem; color:#666; margin-bottom:10px;">Čekirajte module koje propisujete. Klik na naziv otvara detalje.</div>
+            <div id="therapy_catalog"></div>
+        </div>
+    </div>
+
+    <div class="action-bar">
+        <button class="btn-action btn-share" onclick="toggleShare()" id="btnShare">📤</button>
+        <button class="btn-action btn-print" onclick="printPrescription()">🖨️ ŠTAMPAJ</button>
+        <button class="btn-action btn-save" onclick="saveToHistory()">💾 SAČUVAJ & ZATVORI</button>
+    </div>
+
+    <div class="share-menu" id="shareMenu">
+        <a href="#" class="share-link" id="linkWa" target="_blank">🟢 WhatsApp</a>
+        <a href="#" class="share-link" id="linkViber" target="_blank">🟣 Viber</a>
+        <a href="#" class="share-link" id="linkEmail">📧 Email</a>
+    </div>
+
+    <div id="print-container">
+        <div class="print-header">
+            <div id="print_logo_container">
+                </div>
+            <div class="print-doc-info" id="print_doc_info">
+                </div>
+        </div>
+
+        <div class="print-title">Izveštaj Specijaliste i Terapija</div>
+
+        <div class="print-patient-box">
+            <div>
+                <strong>Pacijent:</strong> <span id="print_p_name"></span><br>
+                <small>ID Kartona: <span id="print_p_id"></span></small>
+            </div>
+            <div style="text-align:right">
+                <strong>Datum:</strong> <span id="print_date"></span><br>
+                <small>Mesto: <span id="print_place"></span></small>
+            </div>
+        </div>
+
+        <div class="print-diagnosis">
+            <u>Uputna Dijagnoza / Simptomi (MKB):</u><br>
+            <span id="print_mkb_text" style="font-weight:normal;"></span>
+            <br>
+            <span id="print_note_text" style="font-style:italic; font-weight:normal; font-size:0.9rem;"></span>
+        </div>
+
+        <hr>
+
+        <div id="print_therapy_body">
+            </div>
+
+        <div class="print-footer">
+            <div style="font-size:0.8rem;">
+                <i>Ovaj dokument je generisan SINET ULTRA v3.0 sistemom.<br>
+                Služi kao podsetnik za primenu terapije.</i>
+            </div>
+            <div style="text-align:center">
+                <div id="print_stamp_container"></div>
+                <div class="print-signature-line">Potpis Ordinirajućeg</div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- DATABASE: FULL ORIGINAL CONTENT (DATA INTEGRITY) ---
+    const THERAPY_MODULES = [
+        {
+            id: 'T1_TRADICIONAL',
+            title: 'Tradicionalni (starinski) recept',
+            html: `
+                <p><strong>Receptura:</strong> Mešavina prirodnih sastojaka sa antiparazitskim svojstvima.</p>
+                <ul>
+                    <li><strong>Crni orah (ljuska):</strong> 30 zelenih ljuski ili 15g suvog ekstrakta</li>
+                    <li><strong>Pelin & Klinčić:</strong> Po 1 žličica</li>
+                    <li><strong>Dodaci:</strong> Češnjak (3 čena), Bučino seme (50g), Med (200g)</li>
+                </ul>
+                <p><strong>Primena:</strong> 1 kašičica ujutru i uveče. Piti 14 dana, pauza 7 dana, ponoviti.</p>
+                <p><em>Napomena: Može se praviti i tinktura sa alkoholom (500ml votke), tada se pije 2x dnevno po kašičica u vodi.</em></p>
+            `
+        },
+        {
+            id: 'T2_LEKOVI',
+            title: 'Farmakološka Terapija (Lekovi)',
+            html: `
+                <p><strong>Važno:</strong> Lekove uzimati isključivo po preporuci lekara.</p>
+                <table style="width:100%; border:1px solid #000; border-collapse:collapse; margin:10px 0;">
+                    <tr style="background:#eee;">
+                        <th style="border:1px solid #000; padding:5px;">Lek</th>
+                        <th style="border:1px solid #000; padding:5px;">Doza (Primer)</th>
+                        <th style="border:1px solid #000; padding:5px;">Namena</th>
+                    </tr>
+                    <tr><td style="border:1px solid #000; padding:5px;">Vermox</td><td style="border:1px solid #000; padding:5px;">100mg x 2 dana</td><td style="border:1px solid #000; padding:5px;">Oksiuri</td></tr>
+                    <tr><td style="border:1px solid #000; padding:5px;">Zentel</td><td style="border:1px solid #000; padding:5px;">400mg jednokratno</td><td style="border:1px solid #000; padding:5px;">Širok spektar</td></tr>
+                    <tr><td style="border:1px solid #000; padding:5px;">Metronidazol</td><td style="border:1px solid #000; padding:5px;">250mg 3x dnevno</td><td style="border:1px solid #000; padding:5px;">Giardia</td></tr>
+                </table>
+                <p><strong>Ciklus:</strong> Terapija se obično ponavlja nakon 14 dana zbog jajašaca.</p>
+            `
+        },
+        {
+            id: 'T3_ISHRANA',
+            title: 'Dijeta i Detoksikacija',
+            html: `
+                <ul>
+                    <li><strong>IZBACITI:</strong> Šećer, belo brašno, mleko, industrijsku hranu.</li>
+                    <li><strong>UVESTI:</strong> Beli luk, seme bundeve, ananas, papaju, kokosovo ulje.</li>
+                    <li><strong>Tečnost:</strong> Minimum 2.5L vode dnevno za ispiranje toksina.</li>
+                    <li><strong>Podrška:</strong> Čaj od pelina ili đumbira. Sauna za izbacivanje toksina znojem.</li>
+                </ul>
+            `
+        },
+        {
+            id: 'T4_FREKVENCIJE',
+            title: 'Terapija Zvukom (Binaural)',
+            html: `
+                <p>Slušati sa slušalicama u mirnom okruženju.</p>
+                <ul>
+                    <li><strong>432 Hz:</strong> Opšte čišćenje (30 min ujutru)</li>
+                    <li><strong>528 Hz:</strong> DNK Oporavak (15 min uveče)</li>
+                    <li><strong>880 Hz / 635 Hz:</strong> Specifično za parazite (20 min popodne)</li>
+                </ul>
+                <p><em>Trajanje programa: 21-28 dana.</em></p>
+            `
+        },
+        {
+            id: 'T5_PREVENCIJA',
+            title: 'Prevencija i Higijena',
+            html: `
+                <ul>
+                    <li>Pranje ruku pre jela i posle toaleta.</li>
+                    <li>Temeljno pranje voća i povrća.</li>
+                    <li>Termička obrada mesa i ribe.</li>
+                    <li>Redovno čišćenje kućnih ljubimaca.</li>
+                </ul>
+            `
+        }
+    ];
+
+    const DEFAULT_MKB = [
+        { code: 'B82', name: 'Intestinalni paraziti' },
+        { code: 'R10', name: 'Bol u abdomenu' },
+        { code: 'R53', name: 'Hronični umor' },
+        { code: 'K58', name: 'Iritabilni kolon' },
+        { code: 'L29', name: 'Svrab / Osip' },
+        { code: 'B80', name: 'Enterobijaza' }
+    ];
+
+    // --- SYSTEM LOGIC ---
+    let pid, pname, pemail, hasViber, hasWa;
+    let settings = {};
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // 1. Get Params
+        const urlParams = new URLSearchParams(window.location.search);
+        pid = urlParams.get('pid');
+        pname = decodeURIComponent(urlParams.get('name') || 'Nepoznat');
+        pemail = decodeURIComponent(urlParams.get('email') || '');
+        hasViber = urlParams.get('viber') === '1';
+        hasWa = urlParams.get('wa') === '1';
+
+        if (!pid) { alert("Nema ID pacijenta!"); window.location.href='pacijenti.html'; return; }
+
+        // 2. Set UI
+        document.getElementById('ui_name').innerText = pname;
+        document.getElementById('ui_id').innerText = pid;
+
+        // 3. Load Settings & Data
+        loadSettings();
+        initMKB();
+        initCatalog();
+        setupShareLinks();
+    });
+
+    function loadSettings() {
+        const s = JSON.parse(localStorage.getItem('sinet_settings'));
+        if (s) {
+            settings = s;
+        } else {
+            // Default dummy settings if none exist
+            settings = { firma: { naziv: "Moja Ordinacija" }, dizajn: {} };
+        }
+    }
+
+    function initMKB() {
+        const stored = JSON.parse(localStorage.getItem('sinet_mkb_db')) || DEFAULT_MKB;
+        const container = document.getElementById('mkb_list');
+        stored.forEach(item => {
+            const tag = document.createElement('div');
+            tag.className = 'mkb-tag';
+            tag.innerText = item.code;
+            tag.title = item.name;
+            tag.onclick = () => tag.classList.toggle('selected');
+            tag.dataset.val = `${item.code} - ${item.name}`;
+            container.appendChild(tag);
+        });
+    }
+
+    function initCatalog() {
+        const container = document.getElementById('therapy_catalog');
+        THERAPY_MODULES.forEach(mod => {
+            const div = document.createElement('div');
+            div.className = 'module-item';
+            div.innerHTML = `
+                <div class="module-header" onclick="toggleMod('${mod.id}')">
+                    <input type="checkbox" class="module-check" id="chk_${mod.id}" onclick="event.stopPropagation()">
+                    <strong>${mod.title}</strong>
+                </div>
+                <div class="module-content" id="content_${mod.id}">
+                    ${mod.html}
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function toggleMod(id) {
+        document.getElementById(`content_${id}`).classList.toggle('visible');
+    }
+
+    // --- PRINT ENGINE ---
+    function printPrescription() {
+        // 1. Prepare Header
+        const logoDiv = document.getElementById('print_logo_container');
+        logoDiv.innerHTML = settings.dizajn?.logo ? `<img src="${settings.dizajn.logo}" class="print-logo-img">` : `<h1>${settings.firma?.naziv}</h1>`;
+
+        const infoDiv = document.getElementById('print_doc_info');
+        infoDiv.innerHTML = `
+            <strong>${settings.firma?.naziv || 'Ordinacija'}</strong><br>
+            ${settings.adresa?.ulica || ''}, ${settings.adresa?.mesto || ''}<br>
+            Tel: ${settings.kontakt?.tel || ''} | Email: ${settings.kontakt?.email || ''}<br>
+            PIB: ${settings.firma?.pib || '-'}
+        `;
+
+        // 2. Prepare Patient Data
+        document.getElementById('print_p_name').innerText = pname;
+        document.getElementById('print_p_id').innerText = pid;
+        document.getElementById('print_date').innerText = new Date().toLocaleDateString('sr-RS');
+        document.getElementById('print_place').innerText = settings.adresa?.mesto || 'Srbija';
+
+        // 3. Prepare Diagnosis
+        const mkbs = Array.from(document.querySelectorAll('.mkb-tag.selected')).map(el => el.dataset.val).join(', ');
+        document.getElementById('print_mkb_text').innerText = mkbs || "Nije specifikovano";
+        document.getElementById('print_note_text').innerText = document.getElementById('ui_note').value;
+
+        // 4. Prepare Therapy Body (Only selected modules)
+        const bodyDiv = document.getElementById('print_therapy_body');
+        bodyDiv.innerHTML = '';
+        let hasSelection = false;
+
+        THERAPY_MODULES.forEach(mod => {
+            if (document.getElementById(`chk_${mod.id}`).checked) {
+                hasSelection = true;
+                const section = document.createElement('div');
+                section.className = 'print-module';
+                section.innerHTML = `
+                    <div class="print-module-title">${mod.title}</div>
+                    <div class="print-content">${mod.html}</div>
+                `;
+                bodyDiv.appendChild(section);
+            }
+        });
+
+        if (!hasSelection) {
+            alert("Molim vas označite bar jednu terapiju pre štampe.");
+            return;
+        }
+
+        // 5. Footer (Signature)
+        document.getElementById('print_stamp_container').innerHTML = settings.dizajn?.pecat ? `<img src="${settings.dizajn.pecat}" class="print-stamp-img">` : '';
+
+        // 6. Trigger Print
+        window.print();
+    }
+
+    // --- SHARE ENGINE ---
+    function toggleShare() {
+        const menu = document.getElementById('shareMenu');
+        menu.classList.toggle('active');
+    }
+
+    function setupShareLinks() {
+        // Build a summary message
+        const msg = `Poštovani, ovde ${settings.firma?.naziv || 'Vaš terapeut'}. Šaljemo vam plan antiparazitskog programa. Detalje pogledajte u odštampanom uputstvu ili emailu.`;
+        const encodedMsg = encodeURIComponent(msg);
+
+        // WhatsApp
+        const waLink = document.getElementById('linkWa');
+        if(hasWa) {
+             // Note: Normally we need a phone number. Since we don't carry full phone here in URL for privacy, we use generic share or require phone in patients db.
+             // For this demo, we assume the user has the number in their phone.
+             waLink.href = `https://wa.me/?text=${encodedMsg}`;
+        } else {
+            waLink.style.opacity = "0.5";
+            waLink.innerText += " (Nema br)";
+        }
+
+        // Email
+        const mailLink = document.getElementById('linkEmail');
+        if(pemail) {
+            mailLink.href = `mailto:${pemail}?subject=Terapija&body=${encodedMsg}`;
+        } else {
+            mailLink.style.opacity = "0.5";
+            mailLink.innerText += " (Nema)";
+        }
+    }
+
+    // --- SAVE LOGIC ---
+    function saveToHistory() {
+        const mkbs = Array.from(document.querySelectorAll('.mkb-tag.selected')).map(el => ({code: el.innerText, name: el.title}));
+        const therapies = THERAPY_MODULES.filter(m => document.getElementById(`chk_${m.id}`).checked).map(m => ({id: m.id, title: m.title}));
+        
+        if(mkbs.length === 0 && therapies.length === 0) return alert("Prazan unos!");
+
+        const record = {
+            id: Date.now(),
+            patientId: pid,
+            date: new Date().toLocaleString('sr-RS'),
+            mkb: mkbs,
+            therapies: therapies,
+            note: document.getElementById('ui_note').value
+        };
+
+        const hist = JSON.parse(localStorage.getItem('sinet_istorija')) || [];
+        hist.push(record);
+        localStorage.setItem('sinet_istorija', JSON.stringify(hist));
+
+        alert("✅ Sačuvano u karton pacijenta.");
+        window.location.href = 'pacijenti.html';
+    }
+
+</script>
+</body>
+</html>

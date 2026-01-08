@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SINET - Antiparazitski Program</title>
+    <style>
+        /* SINET CORE V3.0 */
+        :root {
+            --sinet-blue: #2c5aa0;
+            --sinet-dark: #1a3a6d;
+            --sinet-light: #f5f9fc;
+            --sinet-accent: #ffc107;
+            --text-main: #333;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { margin: 0; background: var(--sinet-light); color: var(--text-main); }
+
+        /* HEADER */
+        .dashboard-header {
+            background: linear-gradient(160deg, var(--sinet-dark), var(--sinet-blue));
+            color: white;
+            padding: 40px 20px 60px 20px;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+
+        .brand { font-size: 1.6rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; line-height: 1.3; }
+        .welcome { font-size: 0.9rem; opacity: 0.9; margin-top: 5px; font-weight: 300; }
+        .status-badge { 
+            display: inline-block; background: rgba(255, 255, 255, 0.15); 
+            border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; 
+            padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; margin-top: 15px;
+        }
+
+        /* STATS */
+        .stats-container {
+            display: flex; justify-content: center; gap: 15px; margin-top: -35px; padding: 0 15px;
+        }
+        .stat-card {
+            background: white; padding: 15px; border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08); text-align: center; flex: 1; max-width: 150px;
+        }
+        .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--sinet-blue); display: block; }
+        .stat-label { font-size: 0.75rem; color: #888; text-transform: uppercase; }
+
+        /* MENU */
+        .menu-grid {
+            display: grid; grid-template-columns: 1fr; gap: 15px;
+            padding: 25px; max-width: 600px; margin: 0 auto;
+        }
+        .menu-item {
+            background: white; padding: 20px; border-radius: 12px; text-decoration: none;
+            color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex; alignItems: center; gap: 20px; border-left: 5px solid transparent;
+            transition: transform 0.2s;
+        }
+        .menu-item:active { transform: scale(0.98); background: #f8f9fa; }
+        .menu-item.primary { border-left-color: var(--sinet-blue); }
+        .menu-item.action { border-left-color: var(--sinet-accent); }
+        .menu-item.config { border-left-color: #95a5a6; }
+        .menu-item.help { border-left-color: #27ae60; background: #f0fff4; }
+
+        .menu-icon { font-size: 1.8rem; width: 40px; text-align: center; }
+        .menu-text h3 { margin: 0; font-size: 1.1rem; }
+        .menu-text p { margin: 2px 0 0 0; font-size: 0.8rem; color: #777; }
+
+        /* HELP MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8); z-index: 1000; display: none;
+            justify-content: center; align-items: flex-end; /* Bottom sheet on mobile */
+        }
+        .modal-overlay.active { display: flex; }
+        
+        .modal-content {
+            background: white; width: 100%; max-width: 700px;
+            border-top-left-radius: 20px; border-top-right-radius: 20px;
+            max-height: 90vh; overflow-y: auto; padding: 25px;
+            animation: slideUp 0.3s ease-out; position: relative;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        @media(min-width: 700px) {
+            .modal-overlay { align-items: center; }
+            .modal-content { border-radius: 10px; height: auto; max-height: 80vh; }
+        }
+
+        .help-section { margin-bottom: 25px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .help-title { font-weight: bold; color: var(--sinet-blue); margin-bottom: 5px; display: flex; align-items: center; gap: 10px; }
+        .help-text { font-size: 0.9rem; line-height: 1.6; color: #555; }
+        .close-btn { 
+            position: absolute; top: 15px; right: 15px; background: #eee; border: none; 
+            width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer;
+        }
+
+        /* SYSTEM TOOLS */
+        .system-tools { margin: 20px auto; max-width: 600px; padding: 0 25px 40px 25px; }
+        .tool-btn {
+            background: #e1e8ed; color: #555; border: none; padding: 12px; width: 100%;
+            border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-header">
+        <div class="brand">SINET ANTIPARAZITSKI<br>PROGRAM</div>
+        <div class="welcome" id="clinicName">Sistemski Protokol v3.0</div>
+        <div class="status-badge">● SPREMAN ZA RAD</div>
+    </div>
+
+    <div class="stats-container">
+        <div class="stat-card">
+            <span class="stat-num" id="count_patients">-</span>
+            <span class="stat-label">Pacijenata</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num" id="count_visits">-</span>
+            <span class="stat-label">Terapija</span>
+        </div>
+    </div>
+
+    <div class="menu-grid">
+        <a href="pacijenti.html" class="menu-item primary">
+            <span class="menu-icon">👥</span>
+            <div class="menu-text">
+                <h3>Kartoteka Pacijenata</h3>
+                <p>Dodavanje, pretraga i evidencija</p>
+            </div>
+        </a>
+
+        <a href="pacijenti.html" class="menu-item action">
+            <span class="menu-icon">📋</span>
+            <div class="menu-text">
+                <h3>Nova Terapija</h3>
+                <p>Klikni ovde za start</p>
+            </div>
+        </a>
+
+        <a href="settings.html" class="menu-item config">
+            <span class="menu-icon">⚙️</span>
+            <div class="menu-text">
+                <h3>Podešavanja</h3>
+                <p>Firma, Logo, Test Podaci</p>
+            </div>
+        </a>
+
+        <div class="menu-item help" onclick="toggleHelp()" style="cursor: pointer;">
+            <span class="menu-icon">❓</span>
+            <div class="menu-text">
+                <h3>Uputstvo & Pomoć</h3>
+                <p>Kako koristiti sistem</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="system-tools">
+        <div style="font-size:0.8rem; color:#999; margin-bottom:10px; text-transform:uppercase; font-weight:bold;">Sigurnosna Kopija</div>
+        <button class="tool-btn" onclick="backupData()">⬇️ Sačuvaj Bazu (Backup)</button>
+        <button class="tool-btn" onclick="document.getElementById('restoreInput').click()" style="background:#fff3e0; color:#d35400;">⬆️ Učitaj Bazu (Restore)</button>
+        <input type="file" id="restoreInput" accept=".json" onchange="restoreData(this)" style="display:none;">
+    </div>
+
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="toggleHelp()">×</button>
+            <h2 style="margin-top:0; color:var(--sinet-dark);">📖 Uputstvo za korišćenje</h2>
+            
+            <div class="help-section">
+                <div class="help-title">1️⃣ Prvi Koraci (Podešavanja)</div>
+                <div class="help-text">
+                    Otvorite <strong>Podešavanja</strong>. Unesite naziv vaše ordinacije ili firme. Ovo je važno jer će se ti podaci pojaviti na odštampanim receptima.
+                    <br><em>Savet:</em> Možete uploadovati i LOGO i sliku PEČATA za profesionalni izgled.
+                </div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">2️⃣ Dodavanje Pacijenta</div>
+                <div class="help-text">
+                    Idite na <strong>Kartoteka Pacijenata</strong>. Kliknite na <strong>+</strong> dugme.
+                    Unesite Ime, Prezime i Telefon. Ako pacijent koristi Viber/WhatsApp, čekirajte te opcije radi lakšeg slanja terapije.
+                </div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">3️⃣ Propisivanje Terapije</div>
+                <div class="help-text">
+                    U Kartoteci, pored imena pacijenta kliknite na zeleno dugme <strong>📋 TERAPIJA</strong>.
+                    <br>Otvoriće se Terapijski Terminal gde možete:
+                    <ul>
+                        <li>Odabrati dijagnozu (MKB)</li>
+                        <li>Čekirati željene terapije (Biljne, Lekove, Frekvencije...)</li>
+                        <li>Kliknuti na <strong>ŠTAMPAJ</strong> za papirni recept.</li>
+                        <li>Kliknuti na <strong>SHARE</strong> za slanje na Viber/Email.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="help-section">
+                <div class="help-title">4️⃣ Testiranje i Reset</div>
+                <div class="help-text">
+                    U Podešavanjima (tab SYSTEM) imate opciju <strong>Generator Podataka</strong>. Možete jednim klikom ubaciti 50 ili 100 lažnih pacijenata da vidite kako sistem radi.
+                    <br>Dugme <strong>FACTORY RESET</strong> briše sve podatke i vraća aplikaciju na početak.
+                </div>
+            </div>
+            
+            <button class="tool-btn" style="background:var(--sinet-blue); color:white; margin-top:10px;" onclick="toggleHelp()">Razumem, zatvori.</button>
+        </div>
+    </div>
+
+<script>
+    // --- APP LOGIC ---
+    document.addEventListener('DOMContentLoaded', () => {
+        loadStats();
+        loadBranding();
+    });
+
+    function toggleHelp() {
+        const m = document.getElementById('helpModal');
+        m.classList.toggle('active');
+    }
+
+    function loadStats() {
+        const p = JSON.parse(localStorage.getItem('sinet_pacijenti')) || [];
+        const h = JSON.parse(localStorage.getItem('sinet_istorija')) || [];
+        document.getElementById('count_patients').innerText = p.length;
+        document.getElementById('count_visits').innerText = h.length;
+    }
+
+    function loadBranding() {
+        const s = JSON.parse(localStorage.getItem('sinet_settings'));
+        if(s && s.firma && s.firma.naziv) document.getElementById('clinicName').innerText = s.firma.naziv;
+    }
+
+    // --- BACKUP ENGINE ---
+    function backupData() {
+        const backup = {
+            date: new Date().toISOString(),
+            settings: localStorage.getItem('sinet_settings'),
+            pacijenti: localStorage.getItem('sinet_pacijenti'),
+            istorija: localStorage.getItem('sinet_istorija'),
+            mkb: localStorage.getItem('sinet_mkb_db')
+        };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backup));
+        const dlAnchor = document.createElement('a');
+        dlAnchor.setAttribute("href", dataStr);
+        dlAnchor.setAttribute("download", "SINET_BACKUP.json");
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+    }
+
+    function restoreData(input) {
+        const file = input.files[0];
+        if(!file) return;
+        if(!confirm("Ovo će PREGAZITI trenutne podatke. Nastaviti?")) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const d = JSON.parse(e.target.result);
+                if(d.settings) localStorage.setItem('sinet_settings', d.settings);
+                if(d.pacijenti) localStorage.setItem('sinet_pacijenti', d.pacijenti);
+                if(d.istorija) localStorage.setItem('sinet_istorija', d.istorija);
+                if(d.mkb) localStorage.setItem('sinet_mkb_db', d.mkb);
+                alert("Uspešno učitano!"); location.reload();
+            } catch(err) { alert("Neispravan fajl."); }
+        };
+        reader.readAsText(file);
+    }
+</script>
+</body>
+</html>

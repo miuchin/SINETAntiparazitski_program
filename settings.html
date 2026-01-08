@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SINET ULTRA - Podešavanja (Fixed)</title>
+    <style>
+        /* SINET SYSTEM VARIABLES */
+        :root {
+            --sinet-blue: #2c5aa0;
+            --sinet-dark: #1a3a6d;
+            --sinet-light: #f5f9fc;
+            --sinet-accent: #ffc107;
+            --sinet-danger: #e74c3c;
+            --sinet-success: #27ae60;
+            --text-main: #333;
+            --border-color: #ddd;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background-color: var(--sinet-light);
+            color: var(--text-main);
+            margin: 0;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border-top: 5px solid var(--sinet-blue);
+        }
+
+        /* HEADER */
+        .header {
+            background: var(--sinet-dark);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title { font-weight: bold; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        .home-btn { text-decoration: none; color: white; font-size: 1.2rem; }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            overflow-x: auto;
+            background: #f1f1f1;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab-btn {
+            padding: 15px 20px;
+            background: #f1f1f1;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            white-space: nowrap;
+            flex-shrink: 0;
+            border-bottom: 4px solid transparent;
+            transition: 0.2s;
+        }
+
+        .tab-btn:hover { background: #e9e9e9; }
+        
+        .tab-btn.active {
+            color: var(--sinet-blue);
+            border-bottom: 4px solid var(--sinet-blue);
+            background: white;
+        }
+
+        /* FORMS */
+        .form-section { display: none; padding: 20px; animation: fadeIn 0.2s; }
+        .form-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .form-group { margin-bottom: 15px; }
+        
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 0.9rem; color: var(--sinet-dark); }
+        input[type="text"], input[type="email"], input[type="tel"], textarea, select {
+            width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 16px;
+        }
+
+        .checkbox-group { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f8f9fa; border-radius: 4px; }
+        input[type="checkbox"] { transform: scale(1.3); }
+
+        .img-preview { max-width: 150px; max-height: 80px; border: 1px dashed #ccc; margin-top: 10px; display: block; background: #f9f9f9; }
+
+        /* ACTIONS */
+        .actions {
+            padding: 20px; background: #f8f9fa; border-top: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        .btn { padding: 12px 24px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 1rem; width: 100%; }
+        .btn-save { background: var(--sinet-blue); color: white; }
+        
+        /* SYSTEM ZONE */
+        .danger-zone { border: 2px dashed var(--sinet-danger); padding: 15px; border-radius: 8px; background: #fff5f5; margin-top: 20px; }
+        .test-zone { border: 2px dashed var(--sinet-success); padding: 15px; border-radius: 8px; background: #f0fff4; margin-bottom: 20px; }
+        
+        .btn-danger { background: var(--sinet-danger); color: white; margin-top: 10px; }
+        .btn-warning { background: #e67e22; color: white; margin-top: 10px; }
+        .btn-seed { background: var(--sinet-success); color: white; margin-top: 10px; }
+
+        .audit-log {
+            font-family: monospace; font-size: 0.75rem; background: #333; color: #0f0;
+            padding: 10px; margin-top: 20px; max-height: 150px; overflow-y: auto; border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="header-title">
+            <a href="index.html" class="home-btn">🏠</a>
+            <span>PODEŠAVANJA</span>
+        </div>
+        <div style="font-size: 0.8rem; opacity: 0.8;">v3.1 Fixed</div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab-firma')">A. Firma</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-kontakt')">B. Kontakt</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-dizajn')">C. Dizajn</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab-system')">⚠️ SYSTEM</button>
+    </div>
+
+    <form id="settingsForm" onsubmit="return false;">
+        
+        <div id="tab-firma" class="form-section active">
+            <div class="form-group"><label>Pun Naziv Firme</label><input type="text" id="firma_naziv" placeholder="Moja Ordinacija PR"></div>
+            <div class="form-group"><label>PIB</label><input type="text" id="firma_pib"></div>
+            <div class="form-group"><label>Matični Broj</label><input type="text" id="firma_mb"></div>
+            <div class="form-group"><label>Šifra Delatnosti</label><input type="text" id="firma_sifra"></div>
+            <div class="checkbox-group"><input type="checkbox" id="firma_pdv"><label for="firma_pdv" style="margin:0">Obveznik PDV-a</label></div>
+        </div>
+
+        <div id="tab-kontakt" class="form-section">
+            <div class="form-group"><label>Email</label><input type="email" id="kontakt_email"></div>
+            <div class="form-group"><label>Telefon</label><input type="tel" id="kontakt_tel"></div>
+            <div class="form-group"><label>Ulica i Broj</label><input type="text" id="adresa_ulica"></div>
+            <div class="form-group"><label>Mesto i Poštanski Broj</label><input type="text" id="adresa_mesto"></div>
+        </div>
+
+        <div id="tab-dizajn" class="form-section">
+            <div class="form-group">
+                <label>Logo (Klikni za upload)</label>
+                <input type="file" accept="image/*" onchange="handleImage(this, 'preview_logo', 'store_logo')">
+                <input type="hidden" id="store_logo">
+                <img id="preview_logo" class="img-preview" src="" alt="Nema loga">
+            </div>
+            <hr>
+            <div class="form-group">
+                <label>Pečat i Potpis</label>
+                <input type="file" accept="image/*" onchange="handleImage(this, 'preview_pecat', 'store_pecat')">
+                <input type="hidden" id="store_pecat">
+                <img id="preview_pecat" class="img-preview" src="" alt="Nema pečata">
+            </div>
+        </div>
+
+        <div id="tab-system" class="form-section">
+            
+            <div class="test-zone">
+                <h3>🧪 Generator Podataka</h3>
+                <p style="font-size:0.9rem; color:#555;">Dodaje lažne pacijente radi testiranja.</p>
+                
+                <div class="form-group">
+                    <label>Broj pacijenata:</label>
+                    <select id="seed_amount">
+                        <option value="10">10</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                        <option value="1000">1000 (Load Test)</option>
+                    </select>
+                </div>
+
+                <button type="button" class="btn btn-seed" onclick="runGenerator()">
+                    🚀 GENERIŠI
+                </button>
+            </div>
+
+            <div class="danger-zone">
+                <h3>☢️ Opasna Zona</h3>
+                
+                <button type="button" class="btn btn-warning" onclick="clearTestData()">
+                    🧹 OBRIŠI SAMO TEST PODATKE
+                </button>
+                
+                <button type="button" class="btn btn-danger" onclick="factoryReset()">
+                    💀 FACTORY RESET (SVE)
+                </button>
+            </div>
+
+            <div class="audit-log" id="systemLog">[SYSTEM] Spreman.</div>
+        </div>
+
+    </form>
+
+    <div class="actions">
+        <button type="button" class="btn btn-save" onclick="saveSettings()">💾 SAČUVAJ PODEŠAVANJA</button>
+    </div>
+</div>
+
+<script>
+    // --- SAFE MODE SCRIPT ---
+
+    // 1. TAB SWITCHER (FIXED)
+    function openTab(evt, tabId) {
+        // Sakrij sve sekcije
+        var sections = document.getElementsByClassName("form-section");
+        for (var i = 0; i < sections.length; i++) {
+            sections[i].style.display = "none";
+            sections[i].classList.remove("active");
+        }
+        
+        // Deaktiviraj sve dugmiće
+        var tablinks = document.getElementsByClassName("tab-btn");
+        for (var i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        
+        // Prikaži traženo
+        document.getElementById(tabId).style.display = "block";
+        document.getElementById(tabId).classList.add("active");
+        
+        // Aktiviraj dugme
+        if(evt) evt.currentTarget.classList.add("active");
+    }
+
+    // 2. IMAGE HANDLER (Safe)
+    function handleImage(input, imgId, storeId) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById(imgId).src = e.target.result;
+                document.getElementById(storeId).value = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // 3. LOAD SETTINGS (Safe)
+    document.addEventListener('DOMContentLoaded', () => {
+        try {
+            const data = localStorage.getItem('sinet_settings');
+            if (data) {
+                const s = JSON.parse(data);
+                
+                // Popunjavanje polja (Check if element exists first)
+                if(s.firma) {
+                    safeSet('firma_naziv', s.firma.naziv);
+                    safeSet('firma_pib', s.firma.pib);
+                    safeSet('firma_mb', s.firma.mb);
+                    safeSet('firma_sifra', s.firma.sifra);
+                    if(document.getElementById('firma_pdv')) document.getElementById('firma_pdv').checked = s.firma.pdv;
+                }
+                if(s.kontakt) {
+                    safeSet('kontakt_email', s.kontakt.email);
+                    safeSet('kontakt_tel', s.kontakt.tel);
+                }
+                if(s.adresa) {
+                    safeSet('adresa_ulica', s.adresa.ulica);
+                    safeSet('adresa_mesto', s.adresa.mesto);
+                }
+                if(s.dizajn) {
+                    if(s.dizajn.logo) {
+                        safeSet('store_logo', s.dizajn.logo);
+                        document.getElementById('preview_logo').src = s.dizajn.logo;
+                    }
+                    if(s.dizajn.pecat) {
+                        safeSet('store_pecat', s.dizajn.pecat);
+                        document.getElementById('preview_pecat').src = s.dizajn.pecat;
+                    }
+                }
+            }
+        } catch (e) {
+            console.error("Greška pri učitavanju:", e);
+            log("Greška pri učitavanju podešavanja. Molim sačuvajte ponovo.");
+        }
+    });
+
+    function safeSet(id, val) {
+        const el = document.getElementById(id);
+        if(el && val) el.value = val;
+    }
+
+    // 4. SAVE SETTINGS
+    function saveSettings() {
+        const settings = {
+            firma: {
+                naziv: document.getElementById('firma_naziv').value,
+                pib: document.getElementById('firma_pib').value,
+                mb: document.getElementById('firma_mb').value,
+                sifra: document.getElementById('firma_sifra').value,
+                pdv: document.getElementById('firma_pdv').checked
+            },
+            kontakt: {
+                email: document.getElementById('kontakt_email').value,
+                tel: document.getElementById('kontakt_tel').value
+            },
+            adresa: {
+                ulica: document.getElementById('adresa_ulica').value,
+                mesto: document.getElementById('adresa_mesto').value
+            },
+            dizajn: {
+                logo: document.getElementById('store_logo').value,
+                pecat: document.getElementById('store_pecat').value
+            }
+        };
+        
+        try {
+            localStorage.setItem('sinet_settings', JSON.stringify(settings));
+            alert("✅ Sačuvano!");
+            log("Podešavanja uspešno sačuvana.");
+        } catch (e) {
+            alert("Greška: Memorija je puna ili nedostupna.");
+        }
+    }
+
+    // 5. TEST GENERATOR LOGIC
+    function runGenerator() {
+        const count = parseInt(document.getElementById('seed_amount').value);
+        log("Generišem " + count + " pacijenata...");
+        
+        setTimeout(() => {
+            const names = ["Marko", "Ana", "Jovan", "Milica", "Petar", "Ivana", "Dragan", "Jelena"];
+            const surnames = ["Petrović", "Jovanović", "Nikolić", "Marković", "Đorđević"];
+            
+            let patients = [];
+            try {
+                const existing = localStorage.getItem('sinet_pacijenti');
+                if(existing) patients = JSON.parse(existing);
+            } catch(e) { patients = []; }
+
+            let startId = patients.length > 0 ? Math.max(...patients.map(p=>p.id)) + 1 : 1001;
+
+            for(let i=0; i<count; i++) {
+                const nm = names[Math.floor(Math.random()*names.length)];
+                const sn = surnames[Math.floor(Math.random()*surnames.length)];
+                
+                patients.push({
+                    id: startId + i,
+                    ime: nm + " " + sn,
+                    tel: "06" + Math.floor(10000000 + Math.random() * 90000000),
+                    isTest: true,
+                    note: "Test podatak",
+                    created: new Date().toISOString()
+                });
+            }
+
+            try {
+                localStorage.setItem('sinet_pacijenti', JSON.stringify(patients));
+                log("✅ Uspeh! Baza sada ima " + patients.length + " pacijenata.");
+                alert("Dodato " + count + " test pacijenata.");
+            } catch(e) {
+                alert("Greška: Storage limit reached!");
+            }
+        }, 50);
+    }
+
+    function clearTestData() {
+        if(!confirm("Obrisati samo TEST podatke?")) return;
+        
+        let patients = JSON.parse(localStorage.getItem('sinet_pacijenti') || "[]");
+        const real = patients.filter(p => !p.isTest);
+        
+        localStorage.setItem('sinet_pacijenti', JSON.stringify(real));
+        log("Obrisano test podataka. Ostalo: " + real.length);
+        alert("Očišćeno.");
+    }
+
+    function factoryReset() {
+        if(confirm("BRISANJE SVEGA? Aplikacija se resetuje na nulu.")) {
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    function log(msg) {
+        document.getElementById('systemLog').innerText = msg;
+    }
+
+</script>
+</body>
+</html>
